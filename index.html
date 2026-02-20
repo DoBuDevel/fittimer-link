@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitTimer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #111;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 24px;
+    }
+    .container { max-width: 360px; }
+    .icon { font-size: 48px; margin-bottom: 16px; }
+    h1 { font-size: 22px; margin-bottom: 8px; }
+    p { font-size: 14px; color: #999; margin-bottom: 24px; }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid #333;
+      border-top-color: #4CAF50;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 24px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .fallback { display: none; }
+    .fallback a {
+      display: inline-block;
+      background: #4CAF50;
+      color: #fff;
+      text-decoration: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .fallback p { margin-top: 16px; font-size: 13px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="loading">
+      <div class="icon">&#x1F3CB;&#xFE0F;</div>
+      <h1>FitTimer</h1>
+      <p>Opening workout...</p>
+      <div class="spinner"></div>
+    </div>
+    <div id="fallback" class="fallback">
+      <div class="icon">&#x1F3CB;&#xFE0F;</div>
+      <h1>FitTimer</h1>
+      <p>App not found. Install FitTimer to start this workout.</p>
+      <a id="playstore-link" href="https://play.google.com/store/apps/details?id=com.fittimer.fit_timer">Install FitTimer</a>
+      <p><a id="retry-link" href="#" style="color:#4CAF50;">Try opening again</a></p>
+    </div>
+  </div>
+  <script>
+    (function() {
+      var params = new URLSearchParams(window.location.search);
+      var routine = params.get('routine');
+
+      if (!routine) {
+        document.getElementById('loading').innerHTML =
+          '<div class="icon">&#x26A0;&#xFE0F;</div><h1>Invalid Link</h1><p>No routine data found.</p>';
+        return;
+      }
+
+      var intentUrl = 'intent://start?routine=' + encodeURIComponent(routine)
+        + '#Intent;scheme=fittimer;package=com.fittimer.fit_timer;end';
+      var directUrl = 'fittimer://start?routine=' + encodeURIComponent(routine);
+
+      // Try intent:// first (Chrome supports this)
+      window.location.href = intentUrl;
+
+      // Fallback: try direct scheme after 1.5s
+      setTimeout(function() {
+        window.location.href = directUrl;
+      }, 1500);
+
+      // If still here after 3s, show fallback UI
+      setTimeout(function() {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('fallback').style.display = 'block';
+        document.getElementById('retry-link').onclick = function(e) {
+          e.preventDefault();
+          window.location.href = intentUrl;
+        };
+      }, 3000);
+    })();
+  </script>
+</body>
+</html>
